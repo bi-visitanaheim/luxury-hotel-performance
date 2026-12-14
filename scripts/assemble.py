@@ -28,7 +28,7 @@ R=[("<title>BI Pulse Dashboard Template</title>","<title>Anaheim Luxury Hotel Pe
 ]
 for a,b in R:
     n=txt.count(a); assert n>=1,(a[:60],n); txt=txt.replace(a,b)
-txt=txt.replace('</style>','#p-s3 .art-nums .nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}@media (max-width:1000px){#p-s3 .art-nums .nums{grid-template-columns:repeat(2,minmax(0,1fr))}}#p-s5 .art-nums .nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}@media (max-width:1000px){#p-s5 .art-nums .nums{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:760px){#p-s3 .art-nums .nums{grid-template-columns:1fr}}</style>',1)
+txt=txt.replace('</style>','#p-s3 .art-nums .nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}@media (max-width:1000px){#p-s3 .art-nums .nums{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:760px){#p-s3 .art-nums .nums{grid-template-columns:1fr}}</style>',1)
 txt=txt.replace('The four core questions','The core questions')
 open('index.html','w',encoding='utf-8').write(txt)
 print(len(txt))
