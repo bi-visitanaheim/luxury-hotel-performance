@@ -65,12 +65,40 @@
       <p class="lvl-leg"><span><i class="lvl-lei"></i>Leisure</span><span><i class="lvl-lux"></i>Luxury</span><span><i class="lvl-oth"></i>Other campaigns (total minus the three campaigns)</span></p>
       <p class="lvl-cap">Luxury drew 28.6% of observed visits from 17.5% of impressions.</p></figure>`;
   };
-  const HTML = `<h3>By the numbers</h3><p class="lvl-intro">Each card shows the main measure, visits per 1,000 impressions, with its breakouts. Select a card or bar to highlight that group in every chart.</p>
-    <div class="lvl-cards">${G.map(card).join('')}</div>
+  const OTH = { imp: 25296754 - 14965245 - 4433179, vis: 348560 - 238023 - 99811 };
+  const FOOT = { k: 'Luxury vs. leisure ▲ +6.0 (+36.4%) · Here We Go 18.5 · 100 Days 14.5', rate: 'Luxury vs. leisure ▲ +0.60 points (+36.4%) · Here We Go 1.85% · 100 Days 1.45%',
+    days: 'Luxury vs. leisure ▲ +1.1 days (+2.6%) · Here We Go 42.9 · 100 Days 42.7', imp: 'Leisure had 3.4 times luxury\'s impressions', vis: 'Luxury\'s share of visits (28.6%) is well above its share of impressions (17.5%)' };
+  const mcard = ([key, title, fmt]) => {
+    const tot = G[0][key], add = key === 'imp' || key === 'vis';
+    const subs = [['lei', 'Leisure', G[1][key]], ['lux', 'Luxury', G[2][key]]].concat(add ? [['oth', 'Other campaigns', OTH[key]]] : []);
+    const mx = Math.max(tot, ...subs.map(x => x[2]));
+    const note = v => add ? (v / tot * 100).toFixed(1) + '% of total' : ((v / tot - 1) * 100 > 0 ? '▲ +' : '▼ −') + Math.abs((v / tot - 1) * 100).toFixed(1) + '% vs. total';
+    return `<div class="lvm"><div class="lvm-h">${title}</div><button type="button" class="lvm-t" data-g="all"><span>Total – all campaigns</span><b>${fmt(tot)}</b><span class="lvl-track"><i style="width:${(tot / mx * 100).toFixed(1)}%"></i></span></button>
+      <div class="lvm-s">${subs.map(([k, n, v]) => `<button type="button" class="lvm-r lvl-${k}" data-g="${k === 'oth' ? 'all' : k}"><span>${n}</span><b>${fmt(v)}</b><em>${note(v)}</em><span class="lvl-track"><i style="width:${(v / mx * 100).toFixed(1)}%"></i></span></button>`).join('')}</div>
+      <p class="lvm-f">${FOOT[key]}</p></div>`;
+  };
+  const HTML = `<h3>By the numbers</h3><p class="lvl-intro">Each card shows the total for all campaigns, with leisure (Here We Go + 100 Days) and luxury underneath. For impressions and visits, leisure, luxury and other campaigns add up to the total; rates and days are averages, so they do not add up. Select a row to highlight that group in every chart.</p>
+    <div class="lvm-g">${M.map(mcard).join('')}</div>
     <h3 class="lvl-h3" id="p-s5-compare">Compare every measure</h3>
     <p class="lvl-leg"><span><i class="lvl-all"></i>Total – all campaigns</span><span><i class="lvl-lei"></i>Leisure</span><span><i class="lvl-lux"></i>Luxury</span><span><i class="lvl-sub-k"></i>Leisure campaigns on their own</span></p>
     <div class="lvl-grid">${M.map(chart).join('')}${share()}</div><p class="lvl-src">${SRC}. Leisure visit rate, visits per 1,000 and days are simple averages of Here We Go and 100 Days, as on the slide.</p>`;
   const CSS = `#p-s5 .lvl-intro{margin:0 0 12px}
+#p-s5 .lvm-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}@media (max-width:1000px){#p-s5 .lvm-g{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:640px){#p-s5 .lvm-g{grid-template-columns:1fr}}
+#p-s5 .lvm{background:var(--surface-card);border:2px solid var(--grid);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+#p-s5 .lvm-h{background:#125C60;color:#fff;font-weight:750;padding:9px 14px}
+#p-s5 .lvm-t,#p-s5 .lvm-r{display:grid;grid-template-columns:1fr auto;column-gap:8px;width:100%;text-align:left;background:none;border:0;font:inherit;color:var(--ink);cursor:pointer}
+#p-s5 .lvm-t{padding:10px 14px 8px;border-bottom:1px solid var(--grid)}
+#p-s5 .lvm-t span:first-child{grid-column:1/-1;font-weight:700;font-size:13px;color:var(--heading)}
+#p-s5 .lvm-t b{grid-column:1/-1;font-weight:750;font-size:36px;line-height:1.1;color:var(--heading)}
+#p-s5 .lvm-t .lvl-track,#p-s5 .lvm-r .lvl-track{grid-column:1/-1;margin-top:4px}
+#p-s5 .lvm-s{padding:2px 14px 0 26px}
+#p-s5 .lvm-r{padding:7px 0;border-bottom:1px dotted var(--grid)}
+#p-s5 .lvm-r b{font-weight:750;font-size:19px;text-align:right}
+#p-s5 .lvm-r em{grid-column:1/-1;font-style:normal;font-weight:700;font-size:12px;color:var(--heading)}
+#p-s5 .lvm-r .lvl-track{height:8px}
+#p-s5 .lvl-oth .lvl-track i{background:#BDBDB6}
+#p-s5 .lvm-f{margin:auto 0 0;padding:8px 14px 12px;font-size:13px;font-weight:700;color:var(--heading)}
+#p-s5.lvl-on .lvm-t:not(.on),#p-s5.lvl-on .lvm-r:not(.on){opacity:.45}
 #p-s5 .lvl-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 @media (max-width:900px){#p-s5 .lvl-cards{grid-template-columns:1fr}}
 #p-s5 .lvl-c{display:flex;flex-direction:column;text-align:left;font:inherit;color:var(--ink);background:var(--surface-card);border:2px solid var(--grid);border-radius:12px;padding:0;overflow:hidden;cursor:pointer}
@@ -113,7 +141,7 @@
 :root[data-theme="dark"] #p-s5 .lvl-stack i.lvl-lux span{color:#231F20}`;
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   const fill = () => {
-    const sec = document.getElementById('p-s5'); if (!sec || sec.querySelector('.lvl-cards')) return;
+    const sec = document.getElementById('p-s5'); if (!sec || sec.querySelector('.lvm-g')) return;
     const nums = sec.querySelector('.art-nums'); if (!nums) return;
     nums.innerHTML = HTML;
   };
@@ -123,7 +151,7 @@
     const was = sec.dataset.sel === g;
     sec.dataset.sel = was ? '' : g; sec.classList.toggle('lvl-on', !was);
     sec.querySelectorAll('.lvl-c').forEach(c => c.setAttribute('aria-pressed', String(!was && c.dataset.g === g)));
-    sec.querySelectorAll('.lvl-r').forEach(r => r.classList.toggle('on', !was && r.dataset.g === g));
+    sec.querySelectorAll('.lvl-r,.lvm-t,.lvm-r').forEach(r => r.classList.toggle('on', !was && r.dataset.g === g));
     if (b.classList.contains('lvl-c') && !was) { const t = document.getElementById('p-s5-compare'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   });
   fill();
